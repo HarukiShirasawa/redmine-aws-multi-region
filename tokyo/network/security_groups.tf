@@ -47,3 +47,39 @@ resource "aws_security_group" "ecs" {
     Name = "redmine-tokyo-ecs-sg"
   }
 }
+
+resource "aws_vpc_security_group_ingress_rule" "vpce_from_ecs" {
+  security_group_id            = aws_security_group.vpce.id
+  referenced_security_group_id = aws_security_group.ecs.id
+  ip_protocol                  = "tcp"
+  from_port                    = 443
+  to_port                      = 443
+  description                  = "From ECS"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "efs_from_ecs" {
+  security_group_id            = aws_security_group.efs.id
+  referenced_security_group_id = aws_security_group.ecs.id
+  ip_protocol                  = "tcp"
+  from_port                    = 2049
+  to_port                      = 2049
+  description                  = "From ECS"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "rds_from_ecs" {
+  security_group_id            = aws_security_group.rds.id
+  referenced_security_group_id = aws_security_group.ecs.id
+  ip_protocol                  = "tcp"
+  from_port                    = 3306
+  to_port                      = 3306
+  description                  = "From ECS"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "ecs_from_alb" {
+  security_group_id            = aws_security_group.ecs.id
+  referenced_security_group_id = aws_security_group.alb.id
+  ip_protocol                  = "tcp"
+  from_port                    = 3000
+  to_port                      = 3000
+  description                  = "From ALB"
+}
