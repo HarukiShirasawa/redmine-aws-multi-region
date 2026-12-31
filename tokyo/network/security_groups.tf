@@ -92,3 +92,48 @@ resource "aws_vpc_security_group_ingress_rule" "alb_from_my_ip" {
   to_port                      = 443
   description                  = "My home IP"
 }
+
+resource "aws_vpc_security_group_egress_rule" "alb_to_ecs" {
+  security_group_id            = aws_security_group.alb.id
+  referenced_security_group_id = aws_security_group.ecs.id
+  ip_protocol                  = "tcp"
+  from_port                    = 3000
+  to_port                      = 3000
+  description                  = "To ECS"
+}
+
+resource "aws_vpc_security_group_egress_rule" "ecs_to_s3" {
+  security_group_id = aws_security_group.ecs.id
+  prefix_list_id    = aws_vpc_endpoint.s3.prefix_list_id
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+  description       = "To S3"
+}
+
+resource "aws_vpc_security_group_egress_rule" "ecs_to_rds" {
+  security_group_id            = aws_security_group.ecs.id
+  referenced_security_group_id = aws_security_group.rds.id
+  ip_protocol                  = "tcp"
+  from_port                    = 3306
+  to_port                      = 3306
+  description                  = "To RDS"
+}
+
+resource "aws_vpc_security_group_egress_rule" "ecs_to_efs" {
+  security_group_id            = aws_security_group.ecs.id
+  referenced_security_group_id = aws_security_group.efs.id
+  ip_protocol                  = "tcp"
+  from_port                    = 2049
+  to_port                      = 2049
+  description                  = "To EFS"
+}
+
+resource "aws_vpc_security_group_egress_rule" "ecs_to_vpce" {
+  security_group_id            = aws_security_group.ecs.id
+  referenced_security_group_id = aws_security_group.vpce.id
+  ip_protocol                  = "tcp"
+  from_port                    = 443
+  to_port                      = 443
+  description                  = "To VPCE"
+}
