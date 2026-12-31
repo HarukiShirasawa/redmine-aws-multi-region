@@ -83,3 +83,12 @@ resource "aws_vpc_security_group_ingress_rule" "ecs_from_alb" {
   to_port                      = 3000
   description                  = "From ALB"
 }
+
+resource "aws_vpc_security_group_ingress_rule" "alb_from_my_ip" {
+  security_group_id            = aws_security_group.alb.id
+  cidr_ipv4                    = var.my_ip_cidr
+  ip_protocol                  = "tcp"
+  from_port                    = 443
+  to_port                      = 443
+  description                  = "My home IP"
+}
