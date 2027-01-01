@@ -28,8 +28,10 @@ resource "aws_db_instance" "main" {
   instance_class           = "db.t4g.micro"
   multi_az                 = true # AZ障害に備える
 
-  db_name  = "redmine"
-  username = "admin"
+  db_name             = "redmine"
+  username            = "admin"
+  password_wo         = ephemeral.random_password.db_admin.result
+  password_wo_version = local.db_password_version
 
   storage_type          = "gp3"
   allocated_storage     = 20
